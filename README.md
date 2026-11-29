@@ -13,7 +13,7 @@
 
 Makes an encrypted ([age](https://age-encryption.org)) backup of the config and databases of a self-hosted media stack, keeps the last few, and **every so often restores the newest one into a scratch folder and checks every file against the checksums written when it was made**. If the restore fails, it tells you. A backup you have never restored is a hope, not a backup; the drill is the point of this tool.
 
-> **Status: not release-ready.** Tested with a stand-in `age` and, in a throwaway container, with the real `age` 1.2.1 (see [what is not verified](#what-is-not-verified)). Not run against a real stack, no independent review. Keep `DRY_RUN=true` (the default) until you have read the output of `plan`.
+> **Status: not release-ready.** Tested with a stand-in `age` and the real `age` 1.2.1, and a backup and a partial drill (nothing decrypted) have passed by hand on one real server (see [what is not verified](#what-is-not-verified)). A full restore has not been proven there, and there has been no independent review. Keep `DRY_RUN=true` (the default) until you have read the output of `plan`.
 
 ```text
 $ lombo-vault drill
@@ -124,7 +124,7 @@ The status file's exact shape, the version rule, the exit codes and the ping beh
 
 ## What is not verified
 
-- Not run against a real media stack or real app databases. SQLite files copied while an app is writing can be inconsistent; the tool does not prevent that by itself (the `sqlite3 .backup` and `pg_dump` recipes in [docs/how-it-works.md](docs/how-it-works.md) are untried against real apps).
+- On a real server: one backup and one partial drill by hand passed; a scheduled run there failed once, cause not yet known. No restore with decryption, and no check that real app databases restore usable. SQLite files copied while an app is writing can be inconsistent; the tool does not prevent that by itself (the `sqlite3 .backup` and `pg_dump` recipes in [docs/how-it-works.md](docs/how-it-works.md) are untried against real apps).
 - The pre and post commands and the status file are tested with stand-in programs and the stand-in `age`, not against a real monitor. A command that starts background children can outlive its time limit.
 - The real `age` 1.2.1 (Debian package) was exercised in a throwaway container: backup, drill, two recipients, wrong key, a flipped byte and a truncated file. No other age version, no `rage`, no SSH-key recipients (not supported), no passphrase mode (not supported).
 - The same-disk refusal is tested with made-up device ids, never with two real disks. It compares device ids only, so it cannot see network shares, bind mounts, overlay filesystems or disk pools (see [docs/security.md](docs/security.md)).
