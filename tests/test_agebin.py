@@ -87,3 +87,12 @@ def test_dead_webhook_and_ping_only_warn(env, hooks, capsys):
     err = capsys.readouterr().err
     assert "[warn] webhook failed" in err
     assert "[warn] ping failed" in err
+
+
+def test_a_source_error_is_not_blamed_on_age(fake_age, tmp_path):
+    with (
+        pytest.raises(PermissionError, match=r"some\.db"),
+        (tmp_path / "o").open("wb") as out,
+        agebin.encryptor("age", (recipient(),), out),
+    ):
+        raise PermissionError(13, "Permission denied", "/data/some.db")
