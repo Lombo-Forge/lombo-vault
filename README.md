@@ -13,7 +13,7 @@
 
 Makes an encrypted ([age](https://age-encryption.org)) backup of the config and databases of a self-hosted media stack, keeps the last few, and **every so often restores the newest one into a scratch folder and checks every file against the checksums written when it was made**. If the restore fails, it tells you. A backup you have never restored is a hope, not a backup; the drill is the point of this tool.
 
-> **Status: not release-ready.** Tested with a stand-in `age` and the real `age` 1.2.1, and a backup and a partial drill (nothing decrypted) have passed by hand on one real server (see [what is not verified](#what-is-not-verified)). A full restore has not been proven there, and there has been no independent review. Keep `DRY_RUN=true` (the default) until you have read the output of `plan`.
+> **Status: not release-ready.** Tested with a stand-in `age` and the real `age` 1.2.1, and on one real server a backup by hand succeeded and a partial drill (nothing decrypted, so not a pass) found it intact; a scheduled backup there failed once (see [what is not verified](#what-is-not-verified)). A full restore has not been proven there, and there has been no independent review. Keep `DRY_RUN=true` (the default) until you have read the output of `plan`.
 
 ```text
 $ lombo-vault drill
@@ -124,12 +124,12 @@ The status file's exact shape, the version rule, the exit codes and the ping beh
 
 ## What is not verified
 
-- On a real server: one backup and one partial drill by hand passed; a scheduled run there failed once, cause not yet known. No restore with decryption, and no check that real app databases restore usable. SQLite files copied while an app is writing can be inconsistent; the tool does not prevent that by itself (the `sqlite3 .backup` and `pg_dump` recipes in [docs/how-it-works.md](docs/how-it-works.md) are untried against real apps).
+- On a real server: one backup by hand succeeded and one partial drill ran (not a pass: nothing was decrypted); a scheduled run there failed once, cause not yet known. No restore with decryption, and no check that real app databases restore usable. SQLite files copied while an app is writing can be inconsistent; the tool does not prevent that by itself (the `sqlite3 .backup` and `pg_dump` recipes in [docs/how-it-works.md](docs/how-it-works.md) are untried against real apps).
 - The pre and post commands and the status file are tested with stand-in programs and the stand-in `age`, not against a real monitor. A command that starts background children can outlive its time limit.
 - The real `age` 1.2.1 (Debian package) was exercised in a throwaway container: backup, drill, two recipients, wrong key, a flipped byte and a truncated file. No other age version, no `rage`, no SSH-key recipients (not supported), no passphrase mode (not supported).
 - The same-disk refusal is tested with made-up device ids, never with two real disks. It compares device ids only, so it cannot see network shares, bind mounts, overlay filesystems or disk pools (see [docs/security.md](docs/security.md)).
 - The webhook and ping were tested against a local server, not a real Discord, Slack or healthchecks service.
-- The fixes for the third audit (symlinked or empty sources, wrong clocks, junk file names, bad alert addresses, the drill's size and file-type checks) are covered by tests with the stand-in `age`; the real-`age` suite was re-run after them. Disk-full and power-cut behaviour, two truly simultaneous runs, and a damaged-but-complete newest backup (only the drill, not retention, notices one) were reasoned about, not tested.
+- The later safety fixes (symlinked or empty sources, wrong clocks, junk file names, bad alert addresses, the drill's size and file-type checks) are covered by tests with the stand-in `age`; the real-`age` suite was re-run after them. Disk-full and power-cut behaviour, two truly simultaneous runs, and a damaged-but-complete newest backup (only the drill, not retention, notices one) were reasoned about, not tested.
 - The manifest is not encrypted and holds an unsalted checksum of every file (see [docs/security.md](docs/security.md)).
 - Files with extended attributes, ACLs and hard links are not preserved; ownership is stored but only restored by a root restore.
 - No independent review. The threat model is in [docs/security.md](docs/security.md).
