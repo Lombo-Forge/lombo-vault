@@ -156,7 +156,9 @@ Whichever you pick, **drill the copy**, not just the original: copy the newest f
 
 ## Running in a container
 
-`compose.example.yaml` has a service that runs one command and exits. Mount the sources **read-only**, the backup folder read-write, and the key file read-only only if the container runs the drill:
+`compose.example.yaml` has a service that runs one command and exits. Set `user:` there to a user that can read the sources,
+and create the backup folder first, owned by that user (a folder Docker creates belongs to root, and the image's own user
+cannot write to it). Mount the sources **read-only**, the backup folder read-write, and the key file read-only only if the container runs the drill:
 
 ```sh
 docker compose -f compose.example.yaml run --rm lombo-vault backup
