@@ -129,10 +129,9 @@ The status file's exact shape, the version rule, the exit codes and the ping beh
 - The real `age` 1.2.1 (Debian package) was exercised in a throwaway container: backup, drill, two recipients, wrong key, a flipped byte and a truncated file. No other age version, no `rage`, no SSH-key recipients (not supported), no passphrase mode (not supported).
 - The same-disk refusal is tested with made-up device ids, never with two real disks. It compares device ids only, so it cannot see network shares, bind mounts, overlay filesystems or disk pools (see [docs/security.md](docs/security.md)).
 - The webhook and ping were tested against a local server, not a real Discord, Slack or healthchecks service.
-- The fixes for the third audit (symlinked or empty sources, wrong clocks, junk file names, bad alert addresses, the drill's size and file-type checks) are covered by tests with the stand-in `age`; the real-`age` suite was re-run after them (see FIXES3-REPORT.md in the workspace). Disk-full and power-cut behaviour, two truly simultaneous runs, and a damaged-but-complete newest backup (only the drill, not retention, notices one) were reasoned about, not tested.
+- The fixes for the third audit (symlinked or empty sources, wrong clocks, junk file names, bad alert addresses, the drill's size and file-type checks) are covered by tests with the stand-in `age`; the real-`age` suite was re-run after them. Disk-full and power-cut behaviour, two truly simultaneous runs, and a damaged-but-complete newest backup (only the drill, not retention, notices one) were reasoned about, not tested.
 - The manifest is not encrypted and holds an unsalted checksum of every file (see [docs/security.md](docs/security.md)).
 - Files with extended attributes, ACLs and hard links are not preserved; ownership is stored but only restored by a root restore.
-- The container image was not built and the CI workflows were not run.
 - No independent review. The threat model is in [docs/security.md](docs/security.md).
 
 ## FAQ
