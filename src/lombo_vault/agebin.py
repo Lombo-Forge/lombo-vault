@@ -57,7 +57,7 @@ def encryptor(age_bin: str, recipients: tuple[str, ...], out: IO[bytes]) -> Iter
         except BaseException as e:
             proc.kill()
             proc.wait()
-            if isinstance(e, OSError) and proc.returncode not in (0, None):
+            if isinstance(e, BrokenPipeError):  # only our pipe to age; other errors keep their own words
                 raise AgeError(f"age stopped while writing: {_message(err)}") from e
             raise
         if proc.wait() != 0:
