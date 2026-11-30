@@ -5,6 +5,7 @@ Encrypting needs only public keys (recipients). Decrypting needs the private key
 drill and doctor ever call it.
 """
 
+import contextlib
 import subprocess
 import tempfile
 from collections.abc import Iterator
@@ -57,6 +58,8 @@ def encryptor(age_bin: str, recipients: tuple[str, ...], out: IO[bytes]) -> Iter
         except BaseException as e:
             proc.kill()
             proc.wait()
+            with contextlib.suppress(OSError):  # unflushed bytes to a dead age: drop them quietly
+                stdin.close()
             if isinstance(e, BrokenPipeError):  # only our pipe to age; other errors keep their own words
                 raise AgeError(f"age stopped while writing: {_message(err)}") from e
             raise

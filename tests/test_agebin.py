@@ -96,3 +96,17 @@ def test_a_source_error_is_not_blamed_on_age(fake_age, tmp_path):
         agebin.encryptor("age", (recipient(),), out),
     ):
         raise PermissionError(13, "Permission denied", "/data/some.db")
+
+
+def test_a_failed_write_leaves_no_open_pipe(fake_age, tmp_path):
+    seen = []
+
+    def fail_mid_write():
+        with (tmp_path / "o").open("wb") as out, agebin.encryptor("age", (recipient(),), out) as sink:
+            seen.append(sink)
+            sink.write(b"x")  # still buffered when the error happens
+            raise ValueError("boom")
+
+    with pytest.raises(ValueError, match="boom"):
+        fail_mid_write()
+    assert seen[0].closed
