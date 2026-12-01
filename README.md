@@ -13,7 +13,7 @@
 
 Makes an encrypted ([age](https://age-encryption.org)) backup of the config and databases of a self-hosted media stack, keeps the last few, and **every so often restores the newest one into a scratch folder and checks every file against the checksums written when it was made**. If the restore fails, it tells you. A backup you have never restored is a hope, not a backup; the drill is the point of this tool.
 
-> **Status: not release-ready.** Tested with a stand-in `age` and the real `age` 1.2.1, and on one real server a backup by hand succeeded and a partial drill (nothing decrypted, so not a pass) found it intact; a scheduled backup there failed once (see [what is not verified](#what-is-not-verified)). In temporary folders, backup, drill and a restore by hand have passed with the released image. A full restore has not been proven on that server, and there has been no independent review. Keep `DRY_RUN=true` (the default) until you have read the output of `plan`.
+> **Status: not release-ready.** Tested with a stand-in `age` and the real `age` 1.2.1, and on one real server a backup by hand succeeded and a partial drill (nothing decrypted, so not a pass) found it intact; a scheduled backup there failed once (see [what is not verified](#what-is-not-verified)). In temporary folders, backup, drill and a restore by hand have passed with the released image. A full restore has not been proven on that server, and there has been no independent review. `DRY_RUN=true` (the default) only holds back the deleting of old backups: backups and any pre-backup command still run. Keep it until you have read the output of `plan`.
 
 ```text
 $ lombo-vault drill
