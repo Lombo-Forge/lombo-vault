@@ -1,6 +1,7 @@
 """The status file, and the commands run before and after a backup."""
 
 import json
+import os
 import stat
 import sys
 
@@ -287,4 +288,5 @@ def test_doctor_checks_the_commands_and_the_status_file(env, tmp_path, capsys):
     assert main(["doctor"], bad, clock=lambda: at()) == 1
     out = capsys.readouterr().out
     assert "post-backup command: /no/such/program is not found" in out
-    assert "cannot be written" in out
+    if os.geteuid() != 0:  # root may write anywhere, so doctor cannot see the problem
+        assert "cannot be written" in out
