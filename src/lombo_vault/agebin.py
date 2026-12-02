@@ -24,6 +24,12 @@ def _message(err: IO[bytes]) -> str:
     return " ".join(text.split()) or "no message"
 
 
+def _exit_text(code: int | None) -> str:
+    if code is None:
+        return ""
+    return f" (age was killed by signal {-code})" if code < 0 else f" (age exited with code {code})"
+
+
 def _start(cmd: list[str], **kwargs: object) -> subprocess.Popen[bytes]:
     try:
         return subprocess.Popen(cmd, **kwargs)  # type: ignore[call-overload,no-any-return]  # noqa: S603  # fixed argv, no shell
@@ -56,12 +62,16 @@ def encryptor(age_bin: str, recipients: tuple[str, ...], out: IO[bytes]) -> Iter
             yield stdin
             stdin.close()
         except BaseException as e:
+            code = None
+            if isinstance(e, BrokenPipeError):  # age is already gone: learn how it ended before killing it
+                with contextlib.suppress(subprocess.TimeoutExpired):
+                    code = proc.wait(timeout=2)
             proc.kill()
             proc.wait()
             with contextlib.suppress(OSError):  # unflushed bytes to a dead age: drop them quietly
                 stdin.close()
             if isinstance(e, BrokenPipeError):  # only our pipe to age; other errors keep their own words
-                raise AgeError(f"age stopped while writing: {_message(err)}") from e
+                raise AgeError(f"age stopped while writing: {_message(err)}{_exit_text(code)}") from e
             raise
         if proc.wait() != 0:
             raise AgeError(f"age refused to encrypt: {_message(err)}")
