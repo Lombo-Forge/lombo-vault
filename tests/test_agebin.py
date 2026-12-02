@@ -1,5 +1,7 @@
 """The thin layer over the age program, tested with the fake age."""
 
+import os
+
 import pytest
 
 from conftest import at, key_text, recipient
@@ -110,3 +112,19 @@ def test_a_failed_write_leaves_no_open_pipe(fake_age, tmp_path):
     with pytest.raises(ValueError, match="boom"):
         fail_mid_write()
     assert seen[0].closed
+
+
+def test_a_dead_age_is_reported_with_how_it_died(tmp_path, monkeypatch):
+    script = tmp_path / "bin" / "age"
+    script.parent.mkdir()
+    script.write_text("#!/bin/sh\nkill -9 $$\n")
+    script.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{script.parent}:{os.environ['PATH']}")
+
+    def write_forever():
+        with (tmp_path / "o").open("wb") as out, agebin.encryptor("age", (recipient(),), out) as sink:
+            while True:
+                sink.write(b"x" * 65536)
+
+    with pytest.raises(agebin.AgeError, match=r"no message \(age was killed by signal 9\)"):
+        write_forever()
