@@ -29,6 +29,7 @@ restore drill: OK: backup 20261121T043000Z (0.9 days old) was decrypted and unpa
 - [Settings](#settings)
 - [Scheduling](#scheduling)
 - [Plugging it into your own monitoring](#plugging-it-into-your-own-monitoring)
+- [What stays the same in 1.x](#what-stays-the-same-in-1x)
 - [What is not verified](#what-is-not-verified)
 - [FAQ](#faq)
 - [Contributing and licence](#contributing-and-licence)
@@ -121,6 +122,11 @@ Vault tells your monitor three ways, and each needs something from you:
 | A job that starts before the backup | `PRE_BACKUP_COMMAND` | Your own script, for example a database copy or a `docker stop`. |
 
 The status file's exact shape, the version rule, the exit codes and the ping behaviour are in [docs/contracts.md](docs/contracts.md). A backup holds every secret in the files you list (a `.env`, tokens, databases), protected by the key alone: see [docs/security.md](docs/security.md).
+
+## What stays the same in 1.x
+
+The command names and their options, the `LOMBO_VAULT_*` setting names and what they mean, and the status file and exit codes in [docs/contracts.md](docs/contracts.md) will not change in 1.x. New commands, settings and fields can be added, and a new setting has a default that
+keeps the old behaviour. Something that has to go is named in the release notes of the release before it is removed.
 
 ## What is not verified
 

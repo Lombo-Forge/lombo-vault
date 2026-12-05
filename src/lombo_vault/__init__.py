@@ -1,3 +1,3 @@
 """LomboVault: encrypted config backups with a restore drill."""
 
-__version__ = "0.3.5"
+__version__ = "1.0.0"
