@@ -32,6 +32,7 @@ restore drill: OK: backup 20261121T043000Z (0.9 days old) was decrypted and unpa
 - [What stays the same in 1.x](#what-stays-the-same-in-1x)
 - [What is not verified](#what-is-not-verified)
 - [FAQ](#faq)
+- [Go further](#go-further)
 - [Contributing and licence](#contributing-and-licence)
 
 ## When to use restic or borg instead
@@ -149,6 +150,17 @@ keeps the old behaviour. Something that has to go is named in the release notes 
 **Can I use my SSH key?** Not in this version: only `age1...` public keys.
 
 **What does the drill prove?** That the newest backup decrypts with your key and unpacks to files identical to those at backup time. It does not prove the apps start from them. See [docs/security.md](docs/security.md).
+
+## Go further
+
+The quick start above is the whole app; nothing here is needed to use it. When you want more:
+
+- **Tune it:** every setting is in [Settings](#settings) and [.env.example](.env.example).
+- **Build it into your own dashboard:** [docs/contracts.md](docs/contracts.md): the status file for a monitor, and the commands around a backup for live databases.
+- **Change what it does:** open this repository in a coding agent and ask for the change; its `adapt` skill
+  (`.claude/skills/adapt/`) keeps the safety checks in place. How the code is laid out: [docs/architecture.md](docs/architecture.md).
+- **Wire it into a whole server**, next to the other Lombo-Forge apps, the way the author's is:
+  [the map](https://github.com/Lombo-Forge/lombo/blob/main/docs/integrate.md).
 
 ## Contributing and licence
 
