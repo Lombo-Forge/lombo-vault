@@ -8,5 +8,6 @@ only to say what this works with or is compared to.
 
 ## Credits
 
-- Encryption is done by [age](https://age-encryption.org) (BSD-3-Clause), run as a separate program. No age code is copied into this repository.
+- Encryption is done by [age](https://age-encryption.org) (BSD-3-Clause), run as a separate program; the container image installs
+  Debian's `age` package. No age code is copied into this repository.
 - Cinzel (type for banners): SIL Open Font License 1.1.
