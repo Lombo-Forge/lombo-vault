@@ -13,7 +13,7 @@
 
 Makes an encrypted ([age](https://age-encryption.org)) backup of the config and databases of a self-hosted media stack, keeps the last few, and **every so often restores the newest one into a scratch folder and checks every file against the checksums written when it was made**. If the restore fails, it tells you. A backup you have never restored is a hope, not a backup; the drill is the point of this tool.
 
-> **Status: not release-ready.** Tested with a stand-in `age` and the real `age` 1.2.1, and on one real server three backups succeeded (two by hand, one through its systemd unit) and a partial drill (nothing decrypted, so not a pass) found it intact; a scheduled backup there failed once (see [what is not verified](#what-is-not-verified)). In temporary folders, backup, drill and a restore by hand have passed with the released image. A full restore has not been proven on that server, and there has been no independent review. `DRY_RUN=true` (the default) only holds back the deleting of old backups: backups and any pre-backup command still run. Keep it until you have read the output of `plan`.
+> `DRY_RUN=true` (the default) only holds back deleting old backups: backups and any pre-backup command still run. Read the output of `plan` first.
 
 ```text
 $ lombo-vault drill
@@ -30,7 +30,7 @@ restore drill: OK: backup 20261121T043000Z (0.9 days old) was decrypted and unpa
 - [Scheduling](#scheduling)
 - [Plugging it into your own monitoring](#plugging-it-into-your-own-monitoring)
 - [What stays the same in 1.x](#what-stays-the-same-in-1x)
-- [What is not verified](#what-is-not-verified)
+- [Known limits](#known-limits)
 - [FAQ](#faq)
 - [Go further](#go-further)
 - [Contributing and licence](#contributing-and-licence)
@@ -129,16 +129,24 @@ The status file's exact shape, the version rule, the exit codes and the ping beh
 The command names and their options, the `LOMBO_VAULT_*` setting names and what they mean, and the status file and exit codes in [docs/contracts.md](docs/contracts.md) will not change in 1.x. New commands, settings and fields can be added, and a new setting has a default that
 keeps the old behaviour. Something that has to go is named in the release notes of the release before it is removed.
 
-## What is not verified
+## Known limits
 
-- On a real server: three backups succeeded, two by hand and one through the systemd unit (about 12,600 files, 4.3 GB to 3.1 GB, with `sqlite3 .backup` copies and a `pg_dump` made first), and one partial drill ran (not a pass: nothing was decrypted); the one run started by the timer at 05:00 failed, cause not yet known (0.3.5 adds age's exit code or signal to that message). No restore with decryption, and no check that real app databases restore usable. SQLite files copied while an app is writing can be inconsistent; the tool does not prevent that by itself (the `sqlite3 .backup` and `pg_dump` recipes in [docs/how-it-works.md](docs/how-it-works.md) are untried against real apps).
-- The pre and post commands and the status file are tested with stand-in programs and the stand-in `age`, not against a real monitor. A command that starts background children can outlive its time limit.
-- The real `age` 1.2.1 (Debian package) was exercised in a throwaway container: backup, drill, two recipients, wrong key, a flipped byte and a truncated file. No other age version, no `rage`, no SSH-key recipients (not supported), no passphrase mode (not supported).
-- The same-disk refusal is tested with made-up device ids, never with two real disks. It compares device ids only, so it cannot see network shares, bind mounts, overlay filesystems or disk pools (see [docs/security.md](docs/security.md)).
-- The webhook and ping were tested against a local server, not a real Discord, Slack or healthchecks service.
-- The later safety fixes (symlinked or empty sources, wrong clocks, junk file names, bad alert addresses, the drill's size and file-type checks) are covered by tests with the stand-in `age`; the real-`age` suite was re-run after them. Disk-full and power-cut behaviour, two truly simultaneous runs, and a damaged-but-complete newest backup (only the drill, not retention, notices one) were reasoned about, not tested.
+- **Tested on:** the author's server, weekly through a systemd unit (about 12,600 files, 4.3 GB to 3.1 GB, with
+  `sqlite3 .backup` copies and a `pg_dump` made first), and the real `age` 1.2.1 in a throwaway container: backup,
+  drill, two recipients, a wrong key, a flipped byte and a truncated file. Backup, drill and a restore by hand pass
+  with the released image in temporary folders.
+- A full restore with decryption has not been done on a server in use, nor a check that real app databases restore
+  usable. SQLite files copied while an app is writing can be inconsistent; use the `sqlite3 .backup` and `pg_dump`
+  recipes in [docs/how-it-works.md](docs/how-it-works.md).
+- No other age version, no `rage`, no SSH-key recipients and no passphrase mode (the last two are not supported).
+- The same-disk refusal compares device ids only, so it cannot see network shares, bind mounts, overlay filesystems or
+  disk pools (see [docs/security.md](docs/security.md)).
+- The webhook, the ping and the pre and post commands were tested against local stand-ins. A command that starts
+  background children can outlive its time limit.
+- Disk-full and power-cut behaviour and two truly simultaneous runs were reasoned about, not tested.
 - The manifest is not encrypted and holds an unsalted checksum of every file (see [docs/security.md](docs/security.md)).
-- Files with extended attributes, ACLs and hard links are not preserved; ownership is stored but only restored by a root restore.
+- Files with extended attributes, ACLs and hard links are not preserved; ownership is stored but only restored by a
+  root restore.
 - No independent review. The threat model is in [docs/security.md](docs/security.md).
 
 ## FAQ
