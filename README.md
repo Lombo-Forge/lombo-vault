@@ -13,6 +13,8 @@
 
 Makes an encrypted ([age](https://age-encryption.org)) backup of the config and databases of a self-hosted media stack, keeps the last few, and **every so often restores the newest one into a scratch folder and checks every file against the checksums written when it was made**. If the restore fails, it tells you. A backup you have never restored is a hope, not a backup; the drill is the point of this tool.
 
+![LomboVault backup then restore drill: 39 files backed up and encrypted with age, then decrypted, unpacked and all matching their checksums](docs/screenshot.png)
+
 > `DRY_RUN=true` (the default) only holds back deleting old backups: backups and any pre-backup command still run. Read the output of `plan` first.
 
 ```text
