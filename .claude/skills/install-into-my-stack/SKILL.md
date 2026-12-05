@@ -19,3 +19,9 @@ Read `README.md`, `docs/setup.md` and `docs/security.md` first. Never ask the us
 6. **Schedule:** a systemd timer or cron job for `backup` (nightly) and for `drill` (weekly or monthly), each with its own ping URL (examples in `docs/setup.md`).
 7. **Retention:** after about a week, show `lombo-vault prune`; only when the list is old runs only, suggest `DRY_RUN=false` and `KEEP` of at least 3.
 8. Remind them to copy the encrypted backups to a second place (another disk, another house), and to practise the real restore command from `docs/setup.md` once.
+
+## More than the basic install
+
+If they want consistent copies of live databases (SQLite, Postgres) in the backup: follow `docs/how-it-works.md`, "Live databases", and write the pre-backup script for their apps. Fit it to their project (their web framework, their compose file), add a test on their side, and
+end with that page's checks. Every connection between the apps and a dashboard is mapped in
+https://github.com/Lombo-Forge/lombo/blob/main/docs/integrate.md.
